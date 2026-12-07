@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { AddCardForm } from './components/AddCardForm';
-import { Flashcard } from './components/Flashcard';
-import { Modal } from './components/Modal';
-import { useFlashcards, type NewCard } from './hooks/useFlashcards';
+import AddCardForm from './components/AddCardForm';
+import CardNavigation from './components/CardNavigation';
+import CompletionScreen from './components/CompletionScreen';
+import Flashcard from './components/Flashcard';
+import Modal from './components/Modal';
+import ProgressPanel from './components/ProgressPanel';
+import { useFlashcards } from './hooks/useFlashcards';
 
 function App() {
   const {
@@ -41,50 +44,16 @@ function App() {
           </h1>
         </header>
 
-        <section
-          aria-label="Learning progress"
-          className="rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-slate-200"
-        >
-          <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium text-slate-500">
-              {isComplete ? 'All done' : `Card ${currentIndex + 1} of ${total}`}
-            </span>
-            <span className="font-semibold text-emerald-700">
-              {knownCount} / {total} known
-            </span>
-          </div>
-          <div
-            role="progressbar"
-            aria-label="Vocabulary cards known"
-            aria-valuemin={0}
-            aria-valuemax={total}
-            aria-valuenow={knownCount}
-            aria-valuetext={`${knownCount} of ${total} cards known`}
-            className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
-          >
-            <div
-              className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </section>
+        <ProgressPanel
+          currentIndex={currentIndex}
+          total={total}
+          isComplete={isComplete}
+          progressPercent={progressPercent}
+          knowCount={knownCount}
+        />
 
         {isComplete ? (
-          <section className="flex flex-col items-center gap-4 rounded-3xl bg-white p-8 text-center shadow-xl ring-1 ring-slate-200">
-            <span className="text-5xl" aria-hidden="true">
-              🎉
-            </span>
-            <p className="text-xl font-semibold">
-              Well done! You know all {total} words.
-            </p>
-            <button
-              type="button"
-              onClick={startAgain}
-              className="rounded-xl bg-indigo-600 px-6 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
-            >
-              Start again
-            </button>
-          </section>
+          <CompletionScreen total={total} onStartAgain={startAgain} />
         ) : (
           currentCard && (
             <>
@@ -95,27 +64,12 @@ function App() {
                 onNotYet={() => markCurrent(false)}
               />
 
-              <nav
-                aria-label="Flashcard navigation"
-                className="-mt-2 flex items-center justify-between"
-              >
-                <button
-                  type="button"
-                  disabled={isFirst}
-                  onClick={goPrevious}
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-30"
-                >
-                  ← Previous
-                </button>
-                <button
-                  type="button"
-                  disabled={isLast}
-                  onClick={goNext}
-                  className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-30"
-                >
-                  Next →
-                </button>
-              </nav>
+              <CardNavigation
+                isFirst={isFirst}
+                isLast={isLast}
+                onNext={goNext}
+                onPrevious={goPrevious}
+              />
             </>
           )
         )}

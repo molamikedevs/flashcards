@@ -1,13 +1,10 @@
 import { useState } from 'react';
-import type { Card } from '../types';
 
-type FlashcardProps = {
-  card: Card;
-  onMarkKnown: () => void;
-  onNotYet: () => void;
-};
-
-export function Flashcard({ card, onMarkKnown, onNotYet }: FlashcardProps) {
+export default function Flashcard({
+  card,
+  onMarkKnown,
+  onNotYet,
+}: FlashcardProps) {
   const [isFlipped, setIsFlipped] = useState(false);
 
   return (

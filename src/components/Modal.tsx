@@ -1,13 +1,11 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useRef } from 'react';
 
-type ModalProps = {
-  isOpen: boolean;
-  onClose: () => void;
-  label: string;
-  children: ReactNode;
-};
-
-export function Modal({ isOpen, onClose, label, children }: ModalProps) {
+export default function Modal({
+  isOpen,
+  onClose,
+  label,
+  children,
+}: ModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   // Sync React state with the dialog's own open/close API

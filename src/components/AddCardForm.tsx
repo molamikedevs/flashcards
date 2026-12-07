@@ -1,19 +1,4 @@
 import { useState, type FormEvent } from 'react';
-import type { NewCard } from '../hooks/useFlashcards';
-
-type AddCardFormProps = {
-  onAddCard: (card: NewCard) => void;
-  onCancel: () => void;
-};
-
-type FieldProps = {
-  id: string;
-  label: string;
-  value: string;
-  placeholder: string;
-  onChange: (value: string) => void;
-  autoFocus?: boolean;
-};
 
 function Field({
   id,
@@ -41,7 +26,7 @@ function Field({
   );
 }
 
-export function AddCardForm({ onAddCard, onCancel }: AddCardFormProps) {
+export default function AddCardForm({ onAddCard, onCancel }: AddCardFormProps) {
   const [word, setWord] = useState('');
   const [meaning, setMeaning] = useState('');
   const [example, setExample] = useState('');
