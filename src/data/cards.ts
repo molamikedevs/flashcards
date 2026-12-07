@@ -1,5 +1,3 @@
-import type { Card } from '../types';
-
 export const cards: Card[] = [
   {
     id: 'card-1',

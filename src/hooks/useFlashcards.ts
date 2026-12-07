@@ -1,9 +1,6 @@
 import { useState } from 'react';
 import { cards as initialCards } from '../data/cards';
-import type { Card } from '../types';
 import { useLocalStorage } from './useLocalStorage';
-
-export type NewCard = Pick<Card, 'word' | 'meaning' | 'example'>;
 
 export function useFlashcards() {
   const [cards, setCards] = useLocalStorage<Card[]>(
