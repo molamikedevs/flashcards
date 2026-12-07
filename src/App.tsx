@@ -1,68 +1,81 @@
 import { useState } from 'react';
+import { AddCardForm } from './components/AddCardForm';
 import { Flashcard } from './components/Flashcard';
-import { cards as initialCards } from './data/cards';
+import { Modal } from './components/Modal';
+import { useFlashcards, type NewCard } from './hooks/useFlashcards';
 
 function App() {
-  const [cards, setCards] = useState(initialCards);
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const currentCard = cards[currentIndex];
-  const isFirst = currentIndex === 0;
-  const isLast = currentIndex === cards.length - 1;
-  const knownCount = cards.filter((card) => card.known).length;
-  const isComplete = knownCount === cards.length;
+  const {
+    currentCard,
+    currentIndex,
+    total,
+    knownCount,
+    progressPercent,
+    isComplete,
+    isFirst,
+    isLast,
+    goPrevious,
+    goNext,
+    markCurrent,
+    startAgain,
+    addCard,
+  } = useFlashcards();
+  const [isAdding, setIsAdding] = useState(false);
 
-  const updateCardKnown = (cardId: string, known: boolean) => {
-    setCards((currentCards) =>
-      currentCards.map((card) =>
-        card.id === cardId ? { ...card, known } : card,
-      ),
-    );
-    setCurrentIndex((index) => Math.min(index + 1, cards.length - 1));
-  };
+  const closeModal = () => setIsAdding(false);
 
-  const startAgain = () => {
-    setCards((currentCards) =>
-      currentCards.map((card) => ({ ...card, known: false })),
-    );
-    setCurrentIndex(0);
+  const handleAddCard = (card: NewCard) => {
+    addCard(card);
+    closeModal();
   };
 
   return (
-    <main className="min-h-screen bg-linear-to-b from-indigo-50 via-slate-50 to-white px-4 py-10 text-slate-900 sm:py-16">
-      <div className="mx-auto flex w-full max-w-md flex-col items-center">
-        <header className="mb-8 text-center">
-          <p className="text-sm font-semibold uppercase tracking-widest text-indigo-600">
+    <main className="min-h-screen bg-linear-to-b from-indigo-50 via-slate-50 to-white px-4 py-8 text-slate-900 sm:py-12">
+      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
+        <header className="text-center">
+          <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600">
             English practice
           </p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">
+          <h1 className="mt-1 text-3xl font-bold tracking-tight sm:text-4xl">
             Vocabulary Flashcards
           </h1>
         </header>
 
-        <section aria-label="Learning progress" className="mt-6 w-full">
-          <p className="mb-2 text-center text-sm font-semibold text-slate-700">
-            {knownCount} / {cards.length} known
-          </p>
+        <section
+          aria-label="Learning progress"
+          className="rounded-2xl bg-white/70 p-4 shadow-sm ring-1 ring-slate-200"
+        >
+          <div className="mb-2 flex items-center justify-between text-sm">
+            <span className="font-medium text-slate-500">
+              {isComplete ? 'All done' : `Card ${currentIndex + 1} of ${total}`}
+            </span>
+            <span className="font-semibold text-emerald-700">
+              {knownCount} / {total} known
+            </span>
+          </div>
           <div
             role="progressbar"
             aria-label="Vocabulary cards known"
             aria-valuemin={0}
-            aria-valuemax={cards.length}
+            aria-valuemax={total}
             aria-valuenow={knownCount}
-            aria-valuetext={`${knownCount} of ${cards.length} cards known`}
-            className="h-3 w-full overflow-hidden rounded-full bg-slate-200"
+            aria-valuetext={`${knownCount} of ${total} cards known`}
+            className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200"
           >
             <div
               className="h-full rounded-full bg-emerald-500 transition-[width] duration-300"
-              style={{ width: `${(knownCount / cards.length) * 100}%` }}
+              style={{ width: `${progressPercent}%` }}
             />
           </div>
         </section>
 
         {isComplete ? (
-          <section className="mt-10 flex w-full flex-col items-center gap-5 rounded-3xl bg-white p-8 text-center shadow-lg ring-1 ring-slate-200">
-            <p className="text-xl font-semibold text-slate-900">
-              Well done! You know all {cards.length} words.
+          <section className="flex flex-col items-center gap-4 rounded-3xl bg-white p-8 text-center shadow-xl ring-1 ring-slate-200">
+            <span className="text-5xl" aria-hidden="true">
+              🎉
+            </span>
+            <p className="text-xl font-semibold">
+              Well done! You know all {total} words.
             </p>
             <button
               type="button"
@@ -73,48 +86,52 @@ function App() {
             </button>
           </section>
         ) : (
-          <>
-            <p className="mb-4 mt-6 text-sm font-medium text-slate-500">
-              Card {currentIndex + 1} of {cards.length}
-            </p>
+          currentCard && (
+            <>
+              <Flashcard
+                key={currentCard.id}
+                card={currentCard}
+                onMarkKnown={() => markCurrent(true)}
+                onNotYet={() => markCurrent(false)}
+              />
 
-            <Flashcard
-              key={currentCard.id}
-              card={currentCard}
-              onMarkKnown={() => updateCardKnown(currentCard.id, true)}
-              onNotYet={() => updateCardKnown(currentCard.id, false)}
-            />
-
-            <nav
-              aria-label="Flashcard navigation"
-              className="mt-8 flex w-full gap-3"
-            >
-              <button
-                type="button"
-                disabled={isFirst}
-                onClick={() =>
-                  setCurrentIndex((index) => Math.max(0, index - 1))
-                }
-                className="flex-1 rounded-xl border border-slate-300 bg-white px-5 py-3 font-semibold text-slate-700 shadow-sm transition hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+              <nav
+                aria-label="Flashcard navigation"
+                className="-mt-2 flex items-center justify-between"
               >
-                ← Previous
-              </button>
-              <button
-                type="button"
-                disabled={isLast}
-                onClick={() =>
-                  setCurrentIndex((index) =>
-                    Math.min(cards.length - 1, index + 1),
-                  )
-                }
-                className="flex-1 rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                Next →
-              </button>
-            </nav>
-          </>
+                <button
+                  type="button"
+                  disabled={isFirst}
+                  onClick={goPrevious}
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  ← Previous
+                </button>
+                <button
+                  type="button"
+                  disabled={isLast}
+                  onClick={goNext}
+                  className="rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-white hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-indigo-500 disabled:cursor-not-allowed disabled:opacity-30"
+                >
+                  Next →
+                </button>
+              </nav>
+            </>
+          )
         )}
+
+        <button
+          type="button"
+          onClick={() => setIsAdding(true)}
+          className="rounded-2xl border-2 border-dashed border-slate-300 px-5 py-4 font-semibold text-slate-600 transition hover:border-indigo-400 hover:text-indigo-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-500"
+        >
+          + Add your own word
+        </button>
       </div>
+
+      <Modal isOpen={isAdding} onClose={closeModal} label="Add a new word">
+        <AddCardForm onAddCard={handleAddCard} onCancel={closeModal} />
+      </Modal>
     </main>
   );
 }
